@@ -36,7 +36,7 @@
         <ul
             class="flex flex-col font-montserrat font-medium md:p-0 border md:space-x-8 rtl:space-x-reverse md:flex-row md:mt-0 md:border-0 ">
             <li class="mx-3 text-gray-900 block"><a href="">Kategori</a></li>
-            <li class="mx-3 text-gray-900 block"><a href="">Buku</a></li>
+            <li class="mx-3 text-gray-900 block"><a href="{{ route('book') }}">Buku</a></li>
             <li class="mx-3 text-gray-900 block"><a href="">E-Book</a></li>
             <li class="mx-3 text-gray-900 block"><a href="">Sale</a></li>
             <li class="mx-3 text-gray-900 block"><a href=""></a>Bantuan</li>
