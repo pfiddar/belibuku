@@ -1,11 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\BookController;
 
 Route::get('/', function () {
     return view('landing');
-});
+})->name('landing');
 
-Route::get('/book', function(){
-    return view('pages.book');
-})->name('book');
+Route::get('/book', [BookController::class, 'index'])->name('book');
