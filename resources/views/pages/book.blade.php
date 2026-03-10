@@ -69,7 +69,7 @@
         <div class="w-3/4">
             <!-- Book Card -->
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                @foreach($books['books'] as $book)
+                @foreach($books as $book)
                 <div
                     class="bg-[#FDF0D5] w-full p-6 border border-red-200 shadow-xs mb-4">
                     <a href="#">
@@ -99,6 +99,37 @@
                 @endforeach
             </div>
             <!-- End Card -->
+
+            <!-- Pagination -->
+            <nav class="" aria-label="">
+                <ul class="flex -space-x-px text-sm justify-center mt-7">
+                    <li>
+                        @if($pagination['hasPrevPage'])
+                        <a href="?page={{ $pagination['currentPage'] - 1 }}" class="flex items-center justify-center text-gray-900 box-border border border-gray-600 hover:bg-[#96bfd8] hover:text-gray-200 font-medium text-sm w-9 h-9 focus:outline-none rounded-s-lg">
+                            <span class="sr-only">Previous</span>
+                            <svg class="w-4 h-4 rtl:rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 19-7-7 7-7"/></svg>
+                        </a>
+                        @endif
+                    </li>
+
+                    @for($i = max(1, $pagination['currentPage'] - 2); $i <= min($pagination['totalPages'], $pagination['currentPage'] + 2); $i++)
+                    <li>
+                        <a href="?page={{ $i }}" class="flex items-center justify-center box-border border border-gray-600 text-sm w-9 h-9 focus:outline-none
+                        {{ $pagination['currentPage'] == $i ? 'bg-[#96bfd8] text-gray-200 font-semibold' : 'text-gray-900 font-medium hover:bg-[#96bfd8] hover:text-gray-200' }}">{{ $i }}</a>
+                    </li>
+                    @endfor
+                    
+                    <li>
+                        @if($pagination['hasNextPage'])
+                        <a href="?page={{ $pagination['currentPage'] + 1 }}" class="flex items-center justify-center text-gray-900 box-border border border-gray-600 hover:bg-[#96bfd8] hover:text-gray-200 font-medium text-sm w-9 h-9 focus:outline-none rounded-e-lg">
+                            <span class="sr-only">Next</span>
+                            <svg class="w-4 h-4 rtl:rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7"/></svg>
+                        </a>
+                        @endif
+                    </li>
+                </ul>
+            </nav>
+            <!-- End Pagination -->
         </div>
     </div>
     <!-- End Content -->

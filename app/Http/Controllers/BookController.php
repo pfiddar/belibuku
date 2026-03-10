@@ -15,11 +15,18 @@ class BookController extends Controller
         $this->bukuAcak = $bukuAcak;
     }
 
-    public function index() {
-        $books = $this->bukuAcak->getBooks();
+    public function index(Request $request) {
+        $page = $request->query('page', 1);
+        $response = $this->bukuAcak->getBooks($page);
+        // dd($response);
+
+        $books = $response['books'];
+        // dd($books);
         $category = $this->bukuAcak->getCategory();
         $top_genre = collect($category['genre_statistics'])->take(10);
 
-        return view('pages.book', compact(['books', 'category', 'top_genre']));
+        $pagination = $response['pagination'];
+
+        return view('pages.book', compact(['books', 'category', 'top_genre', 'pagination']));
     }
 }
