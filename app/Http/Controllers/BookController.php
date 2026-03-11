@@ -16,17 +16,24 @@ class BookController extends Controller
     }
 
     public function index(Request $request) {
+        // Default query ke API
         $page = $request->query('page', 1);
-        $response = $this->bukuAcak->getBooks($page);
-        // dd($response);
-
+        $authorFilter = $request->query('author', null);
+        
+        // Response API
+        $response = $this->bukuAcak->getBooks($page, $authorFilter);
+        
         $books = $response['books'];
-        // dd($books);
+        $pagination = $response['pagination'];
+        // Looping dropdown nama author
+        $authors = collect($books)->pluck('author.name')->unique()->sort()->values();
+
         $category = $this->bukuAcak->getCategory();
+        // Looping kategori
         $top_genre = collect($category['genre_statistics'])->take(10);
 
-        $pagination = $response['pagination'];
-
-        return view('pages.book', compact(['books', 'category', 'top_genre', 'pagination']));
+        return view('pages.book', compact([
+            'books', 'category', 'top_genre', 'pagination', 'authors', 'authorFilter'
+        ]));
     }
 }
