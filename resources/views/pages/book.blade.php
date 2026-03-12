@@ -86,14 +86,23 @@
                         </a>
                     </div>
                     <div class="flex flex-row justify-between mt-2 items-center md:items-end relative">
+                        @if($book['discount'])
+                        @php
+                        $discountedPrice = $book['details']['price'] - ($book['details']['price'] * $book['discount']->discount / 100);
+                        @endphp
                         <div class="">
-                            <p class="text-sm lg:text-base font-bold font-montserrat">{{ $book['details']['price'] }}</p>
-                            <p class="text-sm lg:text-base font-montserrat line-through text-[#669BBC]">{{ $book['details']['price'] }}</p>
+                            <p class="text-sm lg:text-base font-bold font-montserrat">Rp {{ number_format($discountedPrice, 0, ',', '.') }}</p>
+                            <p class="text-sm lg:text-base font-montserrat line-through text-[#669BBC]">Rp {{ number_format($book['details']['price'], 0, ',', '.') }}</p>
                         </div>
                         <div
                             class="px-2 py-6 bg-[#C1121F] flex relative md:absolute bottom-0 md:-bottom-6 right-0 size-10 justify-center items-center">
-                            <p class="font-bold text-gray-200 font-montserrat text-xs text-center">9%</p>
+                            <p class="font-bold text-gray-200 font-montserrat text-xs text-center">{{ $book['discount']->discount }}%</p>
                         </div>
+                        @else
+                        <div>
+                        <p class="text-sm lg:text-base font-bold font-montserrat">Rp {{ number_format($book['details']['price'], 0, ',', '.') }}</p>
+                        </div>
+                        @endif
                     </div>
                 </div>
                 @endforeach
