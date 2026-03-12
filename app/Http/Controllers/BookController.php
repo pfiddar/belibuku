@@ -18,35 +18,44 @@ class BookController extends Controller
 
     public function index(Request $request) {
         // Default query ke API
-        $page = $request->query('page', 1);
-        $authorFilter = $request->query('author', null);
+        $response = $this->bukuAcak->getBooks(
+            $request->query('page', 1), 
+            $request->query('author', null),
+            $request->query('category', null)
+        );
         
-        // Response API
-        $response = $this->bukuAcak->getBooks($page, $authorFilter);
-        
-        $books = $response['books'];
+        $books = $this->filterByPrice($response['books'], $request);
+        $books = $this->mapDiscount($books);
         $pagination = $response['pagination'];
-        
         // Looping dropdown nama author
         $authors = collect($books)->pluck('author.name')->unique()->sort()->values();
-        
-        // Ambil id buku dari api
-        $apiIds = collect($books)->pluck('_id')->toArray();
-        // Ambil data diskon buku dari DB
-        $discounts = Discount::whereIn('product_id', $apiIds)->get()->keyBy('product_id');
-        // Mapping diskon tiap buku
-        $books = collect($books)->map(function($book) use ($discounts) {
-            $book['discount'] = $discounts->get($book['_id']);
-            $book['details']['price'] = (int) str_replace(['Rp ', ',', '.'], '', $book['details']['price']); // Convert price ke int
-            return $book;
-        });
 
         $category = $this->bukuAcak->getCategory();
         // Looping kategori
         $top_genre = collect($category['genre_statistics'])->take(10);
 
         return view('pages.book', compact([
-            'books', 'category', 'top_genre', 'pagination', 'authors', 'authorFilter'
+            'books', 'category', 'top_genre', 'pagination', 'authors',
         ]));
+    }
+
+    private function filterByPrice($books, $request) {
+        return collect($books)->filter(function($book) use ($request) {
+            $price = (int) str_replace(['Rp ', ',', '.'], '', $book['details']['price']);
+            if ($request->min_price && $price < (int)$request->min_price) return false;
+            if ($request->max_price && $price < (int)$request->max_price) return false;
+            return true;
+        })->values();
+    }
+
+    private function mapDiscount($books) {
+        $discounts = Discount::whereIn('product_id', collect($books)->pluck('_id')->toArray())
+        ->get()->keyBy('product_id');
+
+        return collect($books)->map(function($book) use ($discounts) {
+            $book['discount'] = $discounts->get($book['_id']);
+            $book['details']['price'] = (int) str_replace(['Rp ', ',', '.'], '', $book['details']['price']); // Convert price ke int
+            return $book;
+        });
     }
 }

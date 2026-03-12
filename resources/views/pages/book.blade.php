@@ -26,7 +26,10 @@
                 <h5 class="mb-2 font-montserrat font-semibold text-gray-900">Kategori</h5>
                 <ul>
                     @foreach($top_genre as $genre)
-                    <li class="font-montserrat mb-1 text-sm">{{ $genre['genre'] }}</li>
+                    <li class="font-montserrat mb-1 text-sm">
+                        <a href="{{ route('book', ['category' => $genre['genre']]) }}"
+                            class="{{ request('category') == $genre['genre'] ? 'font-bold text-[#C1121F]' : '' }}">{{ $genre['genre'] }}</a>
+                    </li>
                     @endforeach
                 </ul>
             </div>
@@ -100,7 +103,7 @@
                         </div>
                         @else
                         <div>
-                        <p class="text-sm lg:text-base font-bold font-montserrat">Rp {{ number_format($book['details']['price'], 0, ',', '.') }}</p>
+                            <p class="text-sm lg:text-base font-bold font-montserrat">Rp {{ number_format($book['details']['price'], 0, ',', '.') }}</p>
                         </div>
                         @endif
                     </div>
