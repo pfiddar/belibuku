@@ -54,12 +54,12 @@
                     <div class="flex">
                         <div>
                             <label for="min" class="font-montserrat text-gray-900 text-xs font-light">Minimum</label>
-                            <input type="number" name="min" id="min" class="block w-full px-3 py-2 border border-gray-400 text-sm shadow-xs placeholder:text-body">
+                            <input type="number" name="min_price" id="min_price" class="block w-full px-3 py-2 border border-gray-400 text-sm shadow-xs placeholder:text-body">
                         </div>
                         <div class="mx-2 align-bottom">-</div>
                         <div>
                             <label for="max" class="font-montserrat text-gray-900 text-xs font-light">Maximum</label>
-                            <input type="number" name="max" id="max" class="block w-full px-3 py-2 border border-gray-400 text-sm shadow-xs placeholder:text-body">
+                            <input type="number" name="max_price" id="max_price" class="block w-full px-3 py-2 border border-gray-400 text-sm shadow-xs placeholder:text-body">
                         </div>
                     </div>
                     <!-- End Price -->

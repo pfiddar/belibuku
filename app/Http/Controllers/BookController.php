@@ -21,7 +21,7 @@ class BookController extends Controller
         $response = $this->bukuAcak->getBooks(
             $request->query('page', 1), 
             $request->query('genre', null),
-            $request->has('author') ? true : false
+            $request->has('author') || $request->has('min_price') || $request->has('max_price') ? true : false
         );
         
         $books = $this->filterByPrice($response['books'], $request); // filter by price
@@ -46,7 +46,7 @@ class BookController extends Controller
         return collect($books)->filter(function($book) use ($request) {
             $price = (int) str_replace(['Rp ', ',', '.'], '', $book['details']['price']);
             if ($request->min_price && $price < (int)$request->min_price) return false;
-            if ($request->max_price && $price < (int)$request->max_price) return false;
+            if ($request->max_price && $price > (int)$request->max_price) return false;
             return true;
         })->values();
     }
