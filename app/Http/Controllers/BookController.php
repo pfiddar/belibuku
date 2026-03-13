@@ -20,12 +20,13 @@ class BookController extends Controller
         // Query ke API
         $response = $this->bukuAcak->getBooks(
             $request->query('page', 1), 
-            $request->query('author', null),
-            $request->query('genre', null)
+            $request->query('genre', null),
+            $request->has('author') ? true : false
         );
         
         $books = $this->filterByPrice($response['books'], $request); // filter by price
         $books = $this->mapDiscount($books); // view discount
+        $books = $this->filterByAuthor($books, $request);
         // $books = $this->filterByGenre($books, $request->query('genre')); // filter by genre
         $pagination = $response['pagination'];
         
@@ -61,11 +62,10 @@ class BookController extends Controller
         });
     }
 
-    private function filterByGenre($books, $genre) {
-        if (!$genre) return $books;
+    private function filterByAuthor($books, $request) {
+        $authorFilter = $request->query('author');
+        if (!$authorFilter) return $books;
 
-        return collect($books)->filter(function($book) use ($genre) {
-            return $book['category']['name'] == $genre;
-        })->values();
+        return $books->filter(fn($book) => $book['author']['name'] == $authorFilter)->values();
     }
 }

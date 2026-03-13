@@ -8,8 +8,12 @@ class BukuAcakService
 {
     protected $baseUrl = 'bukuacak-9bdcb4ef2605.herokuapp.com/api/v1';
 
-    public function getBooks($page = 1, $genre = null) {
+    public function getBooks($page = 1, $genre = null, $forFilter = false) {
         $params = ['page' => $page];
+
+        if ($forFilter) {
+            $params['limit'] = 500;
+        }
 
         if ($genre) {
             $params['genre'] = $genre;
