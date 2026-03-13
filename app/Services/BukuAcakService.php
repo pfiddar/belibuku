@@ -8,11 +8,11 @@ class BukuAcakService
 {
     protected $baseUrl = 'bukuacak-9bdcb4ef2605.herokuapp.com/api/v1';
 
-    public function getBooks($page = 1, $authorFilter = null) {
+    public function getBooks($page = 1, $genre = null) {
         $params = ['page' => $page];
 
-        if ($authorFilter) {
-            $params['author'] = $authorFilter;
+        if ($genre) {
+            $params['genre'] = $genre;
         }
 
         return Http::get("{$this->baseUrl}/book", $params)->json();
