@@ -17,18 +17,20 @@ class BookController extends Controller
     }
 
     public function index(Request $request) {
-        // Default query ke API
+        // Query ke API
         $response = $this->bukuAcak->getBooks(
             $request->query('page', 1), 
             $request->query('author', null),
-            $request->query('category', null)
+            $request->query('genre', null)
         );
         
-        $books = $this->filterByPrice($response['books'], $request);
-        $books = $this->mapDiscount($books);
+        $books = $this->filterByPrice($response['books'], $request); // filter by price
+        $books = $this->mapDiscount($books); // view discount
+        // $books = $this->filterByGenre($books, $request->query('genre')); // filter by genre
         $pagination = $response['pagination'];
+        
         // Looping dropdown nama author
-        $authors = collect($books)->pluck('author.name')->unique()->sort()->values();
+        $authors = collect($books)->pluck('author.name')->unique()->sort()->values(); // view author's name
 
         $category = $this->bukuAcak->getCategory();
         // Looping kategori
@@ -57,5 +59,13 @@ class BookController extends Controller
             $book['details']['price'] = (int) str_replace(['Rp ', ',', '.'], '', $book['details']['price']); // Convert price ke int
             return $book;
         });
+    }
+
+    private function filterByGenre($books, $genre) {
+        if (!$genre) return $books;
+
+        return collect($books)->filter(function($book) use ($genre) {
+            return $book['category']['name'] == $genre;
+        })->values();
     }
 }

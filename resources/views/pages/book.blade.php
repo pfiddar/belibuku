@@ -27,8 +27,8 @@
                 <ul>
                     @foreach($top_genre as $genre)
                     <li class="font-montserrat mb-1 text-sm">
-                        <a href="{{ route('book', ['category' => $genre['genre']]) }}"
-                            class="{{ request('category') == $genre['genre'] ? 'font-bold text-[#C1121F]' : '' }}">{{ $genre['genre'] }}</a>
+                        <a href="{{ route('book', ['genre' => $genre['genre']]) }}"
+                            class="{{ request('genre') == $genre['genre'] ? 'font-bold text-[#C1121F]' : '' }}">{{ $genre['genre'] }}</a>
                     </li>
                     @endforeach
                 </ul>
