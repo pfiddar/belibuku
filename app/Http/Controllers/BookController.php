@@ -17,28 +17,48 @@ class BookController extends Controller
     }
 
     public function index(Request $request) {
+        $hasLocalFilters = $request->has('author') || $request->has('min_price') || $request->has('max_price');
+        
         // Query ke API
         $response = $this->bukuAcak->getBooks(
             $request->query('page', 1), 
             $request->query('genre', null),
-            $request->has('author') || $request->has('min_price') || $request->has('max_price') ? true : false
+            $hasLocalFilters
         );
         
         $books = $this->filterByPrice($response['books'], $request); // filter by price
-        $books = $this->mapDiscount($books); // view discount
         $books = $this->filterByAuthor($books, $request);
+        $books = $this->mapDiscount($books); // view discount
         // $books = $this->filterByGenre($books, $request->query('genre')); // filter by genre
-        $pagination = $response['pagination'];
         
-        // Looping dropdown nama author
+        // Paginasi manual jika ada lokal filter
+        if ($hasLocalFilters) {
+            $perPage = 20;
+            $currentPage = $request->query('page', 1);
+            $paginatedBooks = $books->slice(($currentPage - 1) * $perPage, $perPage)->values();
+            $pagination = [
+                'currentPage' => (int)$currentPage,
+                'totalPages' => ceil($books->count() / $perPage),
+                'totalItems' => $books->count(),
+                'itemsPerPage' => $perPage,
+                'hasNextPage' => $currentPage < ceil($books->count() / $perPage),
+                'hasPrevPage' => $currentPage > 1,
+            ];
+        } else {
+            $pagination = $response['pagination'];
+            $paginatedBooks = $books;
+        }
+        
+        // Looping view dropdown nama author
         $authors = collect($books)->pluck('author.name')->unique()->sort()->values(); // view author's name
+        // $publisher = collect($books)->pluck('publisher')->u
 
+        // Looping view kategori
         $category = $this->bukuAcak->getCategory();
-        // Looping kategori
         $top_genre = collect($category['genre_statistics'])->take(10);
 
         return view('pages.book', compact([
-            'books', 'category', 'top_genre', 'pagination', 'authors',
+            'paginatedBooks', 'category', 'top_genre', 'pagination', 'authors',
         ]));
     }
 
