@@ -11,14 +11,16 @@
     <!-- Content -->
     <div class="flex gap-4 mt-4">
         <div class="w-2/5">
-            <img src="{{ asset('images/special-sale-1.jpg') }}" alt="cover buku" class="mb-4 block mx-auto max-h-56">
+        @php $fallback = asset('images/special-sale-1.jpg') @endphp
+            <img src="{{ $detail['cover_image'] }}" class="mb-4 block mx-auto max-h-56"
+            alt="{{ $detail['title'] }}" onerror="this.onerror=null;this.src='{{ $fallback }}'">
         </div>
         <div class="w-3/5">
-            <p class="text-gray-500 uppercase font-normal text-sm font-montserrat">Tiga Setia Gara</p>
-            <h6 class="text-gray-900 capitalize font-semi text-lg font-montserrat">Kasih tubi</h6>
-            <h5 class="text-gray-900 font-medium text-xl font-montserrat mt-3">Rp. 87.300</h5>
+            <p class="text-gray-500 uppercase font-normal text-sm font-montserrat">{{ $detail['author']['name'] }}</p>
+            <h6 class="text-gray-900 capitalize font-medium text-lg font-montserrat">{{ $detail['title'] }}</h6>
+            <h5 class="text-gray-900 font-medium text-xl font-montserrat mt-3">{{ $detail['details']['price'] }}</h5>
             <span class="text-[#C1121F] font-light text-sm font-montserrat mt-2">10%</span>
-            <span class="text-[#669BBC] font-light text-sm font-montserrat line-through ms-2">Rp. 97.000</span>
+            <span class="text-[#669BBC] font-light text-sm font-montserrat line-through ms-2">{{ $detail['details']['price'] }}</span>
             <div class="flex gap-4 mt-4 max-w-sm">
                 <button class="border border-gray-400 p-2 w-full">
                     <a href="" class="font-montserrat text-gray-900 font-medium text-sm">
@@ -85,7 +87,7 @@
         <!-- Description -->
         <div class="my-4">
             <h6 class="font-montserrat text-gray-900 font-semibold text-lg mb-2">Deskripsi</h6>
-            <p class="font-montserrat text-gray-900 font-normal line-clamp-3">Lorem ipsum, dolor sit amet consectetur adipisicing elit. Animi debitis saepe nemo, maxime non provident ullam at iste odit eius eum repellat, incidunt perspiciatis delectus quisquam alias laboriosam natus molestias eveniet architecto totam dolor aperiam. Odit a unde aperiam, quisquam reiciendis officiis porro officia nihil fugiat voluptate adipisci nesciunt qui? Excepturi nemo nostrum recusandae mollitia enim praesentium iste consequatur aperiam voluptatum, libero, corrupti accusantium impedit repellat ut iusto! Necessitatibus nostrum voluptatibus quae odio quisquam illo cumque tempora quasi, ipsum odit consectetur dolorem deleniti beatae et iure repellat numquam assumenda, ducimus quas labore quibusdam exercitationem? Placeat, minima unde. Dolorum, officia nesciunt.</p>
+            <p class="font-montserrat text-gray-900 font-normal line-clamp-3">{{ $detail['summary'] }}</p>
             <div class="flex justify-end">
                 <button onclick="openModal()" class="font-montserrat text-gray-900 font-medium text-sm underline">
                     Baca Selengkapnya
@@ -102,11 +104,11 @@
                     <div class="w-1/2">
                         <div class="mb-3">
                             <p class="font-montserrat text-gray-400 text-sm font-normal">Penerbit</p>
-                            <h6 class="font-montserrat text-gray-900 font-normal text-sm">Gramedia</h6>
+                            <h6 class="font-montserrat text-gray-900 font-normal text-sm">{{ $detail['publisher'] }}</h6>
                         </div>
                         <div class="mb-3">
                             <p class="font-montserrat text-gray-400 text-sm font-normal">ISBN</p>
-                            <h6 class="font-montserrat text-gray-900 font-normal text-sm">Gramedia</h6>
+                            <h6 class="font-montserrat text-gray-900 font-normal text-sm">{{ $detail['details']['isbn'] }}</h6>
                         </div>
                         <div class="mb-3">
                             <p class="font-montserrat text-gray-400 text-sm font-normal">Panjang</p>
@@ -120,11 +122,11 @@
                     <div class="w-1/2">
                         <div class="mb-3">
                             <p class="font-montserrat text-gray-400 text-sm font-normal">Tanggal Terbit</p>
-                            <h6 class="font-montserrat text-gray-900 font-normal text-sm">15 Juni 2020</h6>
+                            <h6 class="font-montserrat text-gray-900 font-normal text-sm">{{ $detail['details']['published_date'] }}</h6>
                         </div>
                         <div class="mb-3">
                             <p class="font-montserrat text-gray-400 text-sm font-normal">Bahasa</p>
-                            <h6 class="font-montserrat text-gray-900 font-normal text-sm">Gramedia</h6>
+                            <h6 class="font-montserrat text-gray-900 font-normal text-sm">Indonesia</h6>
                         </div>
                         <div class="mb-3">
                             <p class="font-montserrat text-gray-400 text-sm font-normal">Halaman</p>
@@ -157,9 +159,7 @@
                 <h3 class="font-montserrat font-semibold text-lg">Deskripsi</h3>
                 <button onclick="closeModal()" class="text-gray-500 text-xl">&times;</button>
             </div>
-            <p class="font-montserrat text-sm text-gray-700 leading-relaxed">
-                Lorem ipsum dolor, sit amet consectetur adipisicing elit. Labore in quasi dolor, esse debitis sint voluptas sit sed aliquid quod, minima porro nisi qui reiciendis quo doloremque corrupti! Nihil, est aut? Aliquid ipsa deleniti ad suscipit eos! A, sequi officia? Odit id explicabo, necessitatibus dolorem reprehenderit commodi, quisquam porro ea perferendis dignissimos sapiente iusto fugit dolores quasi in cumque dolorum eaque amet similique hic! Aliquid in veritatis quae accusamus commodi tenetur corporis magnam eos. Pariatur non ab, sed cumque dolores placeat, animi harum accusamus ipsum magnam ullam quas illo illum consequuntur repudiandae laboriosam esse sapiente? Cumque blanditiis delectus corporis eius?
-            </p>
+            <p class="font-montserrat text-sm text-gray-700 leading-relaxed">{{ $detail['summary'] }}</p>
         </div>
     </div>
     <!-- End Modal -->
