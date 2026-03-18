@@ -8,3 +8,5 @@ Route::get('/', function () {
 })->name('landing');
 
 Route::get('/book', [BookController::class, 'index'])->name('book');
+Route::get('/book/{id}', [BookController::class, 'show'])->name('book-detail');
+
