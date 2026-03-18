@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Book;
+use App\Models\Category;
 use App\Models\Discount;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -18,21 +20,53 @@ class BookController extends Controller
 
     public function index(Request $request) {
         $hasLocalFilters = $request->has('author') || $request->has('min_price') || $request->has('max_price');
+        $apiSuccess = true;
         
-        // Query ke API
-        $response = $this->bukuAcak->getBooks(
-            $request->query('page', 1), 
-            $request->query('genre', null),
-            $hasLocalFilters
-        );
-        
-        $books = $this->filterByPrice($response['books'], $request); // filter by price
-        $books = $this->filterByAuthor($books, $request);
+        try {
+            // Query ke API
+            $response = $this->bukuAcak->getBooks(
+                $request->query('page', 1), 
+                $request->query('genre', null),
+                $hasLocalFilters
+            );
+            $books = collect($response['books']);
+            $pagination = $response['pagination'];
+
+            // Looping view category
+        $category = $this->bukuAcak->getCategory();
+        $top_genre = collect($category['genre_statistics'])->take(10);
+        } catch (\Exception $e) {
+            $apiSuccess = false;
+            $dbBooks = Book::with('category')->paginate(20);
+            $books = $dbBooks->map(fn($book) =>[
+                '_id' => $book->id,
+                'title' => $book->name,
+                'author' => ['name' => $book->writer],
+                'category' => ['name' => $book->category?->category],
+                'cover_image' => $book->cover,
+                'price' => $book->price,
+            ]);
+            $pagination = [
+                'currentPage' => $dbBooks->currentPage(),
+                'totalPages' => $dbBooks->lastPage(),
+                'totalItems' => $dbBooks->total(),
+                'itemsPerPage' => 20,
+                'hasNextPage' => $dbBooks->hasMorePages(),
+                'hasPrevPage' => $dbBooks->currentPage() > 1,
+            ];
+
+            // Looping view category
+            $top_genre = Category::take(10)->get();
+        }
+
+        if ($apiSuccess) {
+            $books = $this->filterByPrice($books, $request); // filter by price
+            $books = $this->filterByAuthor($books, $request);
+        }
         $books = $this->mapDiscount($books); // view discount
-        // $books = $this->filterByGenre($books, $request->query('genre')); // filter by genre
         
         // Paginasi manual jika ada lokal filter
-        if ($hasLocalFilters) {
+        if ($apiSuccess && $hasLocalFilters) {
             $perPage = 20;
             $currentPage = $request->query('page', 1);
             $paginatedBooks = $books->slice(($currentPage - 1) * $perPage, $perPage)->values();
@@ -45,23 +79,18 @@ class BookController extends Controller
                 'hasPrevPage' => $currentPage > 1,
             ];
         } else {
-            $pagination = $response['pagination'];
             $paginatedBooks = $books;
         }
         
         // Looping view dropdown nama author
         $authors = collect($books)->pluck('author.name')->unique()->sort()->values(); // view author's name
-        // $publisher = collect($books)->pluck('publisher')->u
-
-        // Looping view kategori
-        $category = $this->bukuAcak->getCategory();
-        $top_genre = collect($category['genre_statistics'])->take(10);
 
         return view('pages.book', compact([
             'paginatedBooks', 'category', 'top_genre', 'pagination', 'authors',
         ]));
     }
 
+    // Private method for filter and view in book's page
     private function filterByPrice($books, $request) {
         return collect($books)->filter(function($book) use ($request) {
             $price = (int) str_replace(['Rp ', ',', '.'], '', $book['details']['price']);
@@ -72,12 +101,16 @@ class BookController extends Controller
     }
 
     private function mapDiscount($books) {
-        $discounts = Discount::whereIn('product_id', collect($books)->pluck('_id')->toArray())
-        ->get()->keyBy('product_id');
+        $discounts = Discount::whereIn('book_id', collect($books)->pluck('_id')->toArray())
+        ->get()->keyBy('book_id');
 
         return collect($books)->map(function($book) use ($discounts) {
             $book['discount'] = $discounts->get($book['_id']);
-            $book['details']['price'] = (int) str_replace(['Rp ', ',', '.'], '', $book['details']['price']); // Convert price ke int
+
+            // Check price is from API or DB
+            if (isset($book['details']['price'])) {
+                $book['details']['price'] = (int) str_replace(['Rp ', ',', '.'], '', $book['details']['price']); // Convert price into int type
+            }
             return $book;
         });
     }
@@ -87,5 +120,12 @@ class BookController extends Controller
         if (!$authorFilter) return $books;
 
         return $books->filter(fn($book) => $book['author']['name'] == $authorFilter)->values();
+    }
+    // End 
+
+    public function show($id) {
+        $detail = $this->bukuAcak->getBookById($id);
+
+        return view('pages.book-detail', compact('detail'));
     }
 }
